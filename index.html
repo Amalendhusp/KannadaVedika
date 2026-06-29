@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kannada Spelling Match</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: #f4fbf4;
+            margin: 0;
+            padding: 10px;
+            text-align: center;
+            color: #333;
+        }
+        h1 {
+            color: #ff6347;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        p {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        
+        /* The Sticky Bank of Syllables */
+        .syllable-bank {
+            position: sticky;
+            top: 5px;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto 20px auto;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+            border: 3px solid #87ceeb;
+            backdrop-filter: blur(5px);
+        }
+
+        .syllable-card {
+            background-color: #ffe4b5;
+            color: #d2691e;
+            font-size: 2em;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            border: 3px solid #fff;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent; /* Removes blue flash on mobile tap */
+        }
+
+        /* Styling for when a letter is tapped/selected */
+        .syllable-card.selected {
+            background-color: #ffd700;
+            border-color: #ff8c00;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255,140,0,0.6);
+            color: #b84d00;
+        }
+
+        /* The Word Layout Area */
+        .word-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 950px;
+            margin: 0 auto;
+            padding-bottom: 80px; 
+        }
+
+        .word-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            border-left: 8px solid #98fb98;
+        }
+
+        .word-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 150px;
+        }
+
+        .english-word {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #483d8b;
+            text-transform: capitalize;
+        }
+
+        .drop-zones {
+            display: flex;
+            gap: 8px;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        .drop-slot {
+            width: 50px;
+            height: 50px;
+            background-color: #f0f8ff;
+            border: 3px dashed #add8e6;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #006400;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Controls Formatting */
+        .row-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn-audio-small {
+            font-size: 1.2em;
+            padding: 5px 8px;
+            background-color: #ffb6c1;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .btn-check {
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: bold;
+            padding: 8px 12px;
+            background-color: #ffd700;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-clear-row {
+            font-size: 1.2em;
+            padding: 6px 10px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-check:active, .btn-audio-small:active, .btn-clear-row:active {
+            transform: translateY(2px);
+        }
+
+        .result-icon {
+            font-size: 1.5em;
+            width: 25px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        /* MOBILE RESPONSIVE RULES */
+        @media (max-width: 650px) {
+            .word-row {
+                flex-direction: column;
+                gap: 15px;
+                border-left: none;
+                border-top: 8px solid #98fb98;
+            }
+            .word-header {
+                width: 100%;
+                justify-content: center;
+            }
+            .row-controls {
+                width: 100%;
+                justify-content: center;
+            }
+            .syllable-card {
+                width: 45px;
+                height: 45px;
+                font-size: 1.8em;
+            }
+            .drop-slot {
+                width: 45px;
+                height: 45px;
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧩 Kannada Spelling Match 🧩</h1>
+    <p><strong>Mobile Ready!</strong> Tap a letter to select it, then tap an empty box to place it.</p>
+
+    <!-- STICKY Syllable Bank (Tap to Select) -->
+    <div class="syllable-bank" id="bank">
+        <div class="syllable-card" onclick="selectLetter(this, 'ಅ', 'a')">ಅ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಬ', 'ba')">ಬ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ದ', 'da')">ದ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಗ', 'ga')">ಗ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಜ', 'ja')">ಜ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಮ', 'ma')">ಮ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ನ', 'na')">ನ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಪ', 'pa')">ಪ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ರ', 'ra')">ರ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಸ', 'sa')">ಸ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ಟ', 'ta')">ಟ</div>
+        <div class="syllable-card" onclick="selectLetter(this, 'ವ', 'va')">ವ</div>
+    </div>
+
+    <!-- Workspace Rows -->
+    <div class="word-list" id="word-list-container">
+        <!-- Generated by JavaScript -->
+    </div>
+
+    <script>
+        // --- Complete List of Words ---
+        const allWords = [
+            { english: "Juice", answer: "ರಸ", phonetic: "ra, sa", length: 2 },
+            { english: "Saw", answer: "ಗರಗಸ", phonetic: "ga, ra, ga, sa", length: 4 },
+            { english: "Necklace", answer: "ಸರ", phonetic: "sa, ra", length: 2 },
+            { english: "A Festival", answer: "ದಸರ", phonetic: "da, sa, ra", length: 3 },
+            { english: "Price", answer: "ದರ", phonetic: "da, ra", length: 2 },
+            { english: "Filing Tool", answer: "ಅರ", phonetic: "a, ra", length: 2 },
+            { english: "King", answer: "ಅರಸ", phonetic: "a, ra, sa", length: 3 },
+            { english: "People", answer: "ಜನ", phonetic: "ja, na", length: 2 },
+            { english: "Forest", answer: "ವನ", phonetic: "va, na", length: 2 },
+            { english: "Tree", answer: "ಮರ", phonetic: "ma, ra", length: 2 },
+            { english: "Bull", answer: "ಬಸವ", phonetic: "ba, sa, va", length: 3 },
+            { english: "City", answer: "ನಗರ", phonetic: "na, ga, ra", length: 3 },
+            { english: "Kite", answer: "ಪಟ", phonetic: "pa, ta", length: 2 }
+        ];
+
+        // --- Generate Rows ---
+        const wordContainer = document.getElementById('word-list-container');
+
+        allWords.forEach(word => {
+            const row = document.createElement('div');
+            row.className = 'word-row';
+            row.setAttribute('data-answer', word.answer);
+
+            let dropSlotsHTML = '';
+            for(let i = 0; i < word.length; i++) {
+                dropSlotsHTML += `<div class="drop-slot" onclick="handleSlotTap(this)"></div>`;
+            }
+
+            row.innerHTML = `
+                <div class="word-header">
+                    <div class="english-word">${word.english}</div>
+                    <button class="btn-audio-small" onclick="speakPhonetic('${word.phonetic}')" title="Listen to word">🔊</button>
+                </div>
+                <div class="drop-zones">
+                    ${dropSlotsHTML}
+                </div>
+                <div class="row-controls">
+                    <button class="btn-clear-row" onclick="clearRow(this)" title="Clear Word">🗑️</button>
+                    <button class="btn-check" onclick="checkWord(this)">Check</button>
+                    <span class="result-icon"></span>
+                </div>
+            `;
+
+            wordContainer.appendChild(row);
+        });
+
+        // --- Tap and Place Logic (Mobile Friendly) ---
+        let activeLetter = null;
+        let activeCardElement = null;
+
+        function selectLetter(cardElement, letterChar, phoneticString) {
+            // Speak the sound
+            speakPhonetic(phoneticString);
+
+            // Remove highlight from any previously selected card
+            if (activeCardElement) {
+                activeCardElement.classList.remove('selected');
+            }
+
+            // If tapping the same letter twice, unselect it
+            if (activeLetter === letterChar) {
+                activeLetter = null;
+                activeCardElement = null;
+            } else {
+                // Otherwise, select the new letter
+                activeLetter = letterChar;
+                activeCardElement = cardElement;
+                cardElement.classList.add('selected');
+            }
+        }
+
+        function handleSlotTap(slotElement) {
+            const row = slotElement.closest('.word-row');
+            const resultIcon = row.querySelector('.result-icon');
+
+            if (activeLetter) {
+                // Place the selected letter into the box
+                slotElement.innerText = activeLetter;
+                resultIcon.innerText = ""; // Clear old checkmarks
+            } else {
+                // If no letter is selected, tapping a full box will empty it (like an eraser)
+                slotElement.innerText = "";
+                resultIcon.innerText = "";
+            }
+        }
+
+        // --- Clearing the Row ---
+        function clearRow(btn) {
+            const row = btn.closest('.word-row');
+            const slots = row.querySelectorAll('.drop-slot');
+            slots.forEach(slot => { slot.innerText = ""; });
+            row.querySelector('.result-icon').innerText = "";
+        }
+
+        // --- Checking the Answer ---
+        function checkWord(btn) {
+            const row = btn.closest('.word-row');
+            const correctAnswer = row.getAttribute('data-answer');
+            const slots = row.querySelectorAll('.drop-slot');
+            
+            let playerAnswer = "";
+            let isComplete = true;
+
+            slots.forEach(slot => {
+                if(slot.innerText === "") { isComplete = false; }
+                playerAnswer += slot.innerText;
+            });
+
+            const resultIcon = row.querySelector('.result-icon');
+
+            if (!isComplete) {
+                resultIcon.innerText = "";
+                alert("Please fill in all the boxes for this word first!");
+                return;
+            }
+
+            if (playerAnswer === correctAnswer) {
+                resultIcon.innerText = "✔️";
+            } else {
+                resultIcon.innerText = "❌";
+            }
+        }
+
+        // --- Improved "Cute Child" Audio Logic ---
+        let availableVoices = [];
+        window.speechSynthesis.onvoiceschanged = () => {
+            availableVoices = window.speechSynthesis.getVoices();
+        };
+
+        function speakPhonetic(phoneticString) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(phoneticString);
+                
+                if (availableVoices.length === 0) {
+                    availableVoices = window.speechSynthesis.getVoices();
+                }
+
+                let preferredVoice = availableVoices.find(voice => voice.lang === 'en-IN' && (voice.name.includes('Female') || voice.name.includes('Google'))) 
+                                  || availableVoices.find(voice => voice.lang === 'en-IN');
+                
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                } else {
+                    utterance.lang = 'en-IN'; 
+                }
+
+                // Child Voice Settings
+                utterance.pitch = 1.7; 
+                utterance.rate = 0.7;  
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Audio not supported in this browser.");
+            }
+        }
+    </script>
+</body>
+</html>
